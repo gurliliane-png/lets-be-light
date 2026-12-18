@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141311">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Let's be light</title>
+<meta name="claude:search" content="Let's be light, prototype d'application personnelle de santé : missions du jour pour bouger, s'assouplir et boire de l'eau, avec un coach aux messages façon polar. Ambiance sombre et élégante, or et rouge : chaque action colore une tuile d'une mosaïque géométrique qui se remplit depuis le centre. Guide pas à pas des exercices avec minuteur, journal alimentaire rapide en quelques touches, modes boulot et vacances avec rappels dans des créneaux, réglages d'intensité, de ton, de thème et mode pause. Ressemble à une appli de suivi d'habitudes gamifiée.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Kalam:wght@400;700&family=Oswald:wght@500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121a22);--ink:light-dark(#1d2a36,#eef2f5);--mut:light-dark(#5b6873,#a9b4bd);--card:light-dark(rgba(255,255,255,.78),rgba(30,40,50,.72));--w1:#8fb8de;--w2:#f2b880;--acc:#d9466f;--accInk:#fff;--hf:Figtree,system-ui,sans-serif;--cf:Kalam,cursive}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-skin=noir]{--bg:#141311;--ink:#ece3d2;--mut:#a89e8c;--card:rgba(32,30,27,.86);--w1:#3b3a37;--w2:#e8b04a;--acc:#b3262e;--accInk:#fff;--hf:Oswald,Figtree,sans-serif;--cf:'Special Elite',Figtree,serif;color-scheme:dark}
+body[data-skin=delacroix]{--bg:#1b1416;--ink:#f3e9dc;--mut:#c9b8a6;--card:rgba(48,30,30,.78);--w1:#9b1c1c;--w2:#c9962b;--acc:#e0b04a;--accInk:#1b1416;color-scheme:dark}
+body[data-skin=jardin]{--bg:light-dark(#f4faf2,#0f1a12);--card:light-dark(rgba(255,255,255,.8),rgba(24,40,28,.75));--w1:#7fb77e;--w2:#e7a9c4;--acc:#2d6a4f;--accInk:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(40% 30% at 15% 10%,color-mix(in srgb,var(--w1) 45%,transparent),transparent 70%),radial-gradient(35% 28% at 90% 35%,color-mix(in srgb,var(--w2) 30%,transparent),transparent 70%),radial-gradient(40% 30% at 30% 95%,color-mix(in srgb,var(--w1) 30%,transparent),transparent 70%);filter:blur(18px)}
+h1,h2,h3{line-height:1.05;margin:0;font-family:var(--hf)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-skin="noir">
+
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{font-size:clamp(30px,7vw,44px);font-weight:700}
+.top small{display:block;color:var(--mut);font-size:14px}
+.gear{width:48px;height:48px;border-radius:50%;border:0;background:var(--card);font-size:22px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.modes{display:flex;gap:8px;margin-top:10px}
+.hero{position:relative;margin-top:12px;border-radius:20px;overflow:hidden;background:var(--card)}
+.hero svg{display:block;width:100%;height:auto}
+.hero .nw{transform-box:view-box;animation:lit .7s cubic-bezier(.3,1.4,.5,1) both}
+.rain line{animation:fall 1.1s linear infinite}
+@keyframes fall{from{transform:translateY(-30px)}to{transform:translateY(60px)}}
+.bubble{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:start;margin:0;border-top:3px solid var(--w2);padding:12px 16px;font:18px/1.35 var(--cf)}
+.face img{display:block;width:100%;height:100%;object-fit:cover}.face{width:76px;height:88px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px var(--w2)}.face svg{display:block;width:100%;height:100%}
+.bubble b{font:600 13px Figtree,sans-serif;color:var(--w2);display:block}
+.bubble button{border:0;background:none;color:var(--mut);font:13px Figtree,sans-serif;padding:4px 0;text-decoration:underline}
+.count{position:absolute;right:14px;top:10px;font-size:14px;color:var(--mut);background:var(--card);padding:2px 10px;border-radius:99px}
+</style>
+<div class="wrap">
+  <header class="top">
+    <div><small class="brand">Let's be light</small><h1 id="hello">Bonjour</h1><small id="today"></small></div>
+    <button class="gear" id="openSet" aria-label="Réglages">⚙︎</button>
+  </header>
+  <div class="chips modes" id="modeChips"></div>
+  <section class="hero" data-tab="today" aria-label="Ta scène">
+    <svg class="ring" id="ring" viewBox="0 0 64 64" aria-label="Progression du jour"></svg>
+    <svg id="garden" viewBox="0 0 400 230" role="img" aria-label="Illustration qui s'enrichit à chaque action"></svg>
+    <div class="bubble"><div class="face" id="face"></div><div><b id="coachName"></b><span id="coach"></span><br><button id="nextLine">Autre message</button></div></div>
+    <div class="count" id="count"></div>
+  </section>
+
+<style>
+.sec{margin-top:22px}
+.sec h2{font-size:24px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--card);border-radius:99px;padding:10px 14px;min-height:44px}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 14px rgba(0,0,0,.12);border-left:6px solid var(--w2)}
+.card.done{opacity:.72;border-left-color:var(--acc)}
+.card .k{font-size:14px;color:var(--mut)}
+.card h3{margin:2px 0 6px;font-size:21px}
+.card p{margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.btn.main{background:var(--acc);color:var(--accInk);font-weight:600}
+.glasses{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.glass{width:40px;height:48px;border:2px solid var(--w2);border-radius:4px 4px 12px 12px;background:none;padding:0;position:relative;overflow:hidden}
+.glass.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:75%;background:color-mix(in srgb,var(--w2) 60%,transparent)}
+.plate label{display:flex;gap:10px;align-items:center;min-height:44px}
+.plate input{width:22px;height:22px;accent-color:var(--acc)}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.next{font-size:14px;color:var(--mut);margin:-4px 0 12px}
+</style>
+  <section class="sec" data-tab="today">
+    <div class="chips moodrow" id="moods" aria-label="Comment tu te sens"></div>
+  </section>
+
+  <section class="sec" data-tab="today">
+    <h2>Tes missions du jour</h2>
+    <p class="next" id="nextWin"></p>
+    <div id="missions"></div>
+    <div class="card" id="waterCard">
+      <div class="k">Hydratation</div>
+      <h3 id="waterTitle">Boire</h3>
+      <div class="glasses" id="glasses"></div>
+      <div class="note">Un verre = environ 25 cl. Touche un verre pour le remplir.</div>
+    </div>
+  </section>
+
+<style>
+.food .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.food .chip{padding:8px 12px;font-size:15px}
+.food input[type=text]{font:16px Figtree,sans-serif;width:100%;padding:10px;border-radius:10px;border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--card);color:var(--ink);min-height:44px;margin:4px 0 10px}
+.entry{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.entry b{font-family:var(--hf);font-weight:500}
+.entry button{border:0;background:none;color:var(--mut);min-width:44px;min-height:44px}
+.sum{font:17px/1.35 var(--cf);margin:4px 0 8px}
+</style>
+  <section class="sec" data-tab="carnet">
+    <h2>Ta nuit</h2>
+    <div class="card">
+      <div class="row" style="align-items:center;justify-content:center"><button class="btn round" id="slMinus" aria-label="Moins d'heures">−</button><span id="slH" class="bignum"></span><button class="btn round" id="slPlus" aria-label="Plus d'heures">+</button></div>
+      <div class="chips" id="slQ" style="margin-top:12px;justify-content:center"></div>
+      <p class="note" id="slSum" style="text-align:center"></p>
+    </div>
+  </section>
+  <section class="sec" data-tab="carnet">
+    <h2>Ce que j'ai mangé</h2>
+    <div class="card food">
+      <div class="k">Choisis le repas, touche ce qu'il y avait dedans, c'est tout.</div>
+      <div class="chips" id="meals" style="margin-top:8px"></div>
+      <div id="foodForm" hidden>
+        <div class="tags" id="ftags"></div>
+        <div class="tags" id="fsize"></div>
+        <input type="text" id="fnote" maxlength="80" placeholder="Un mot si tu veux (facultatif)">
+        <div class="row"><button class="btn main" id="fadd">Ajouter</button><button class="btn" id="fcancel">Annuler</button></div>
+      </div>
+      <p class="sum" id="fsum"></p>
+      <div id="flist"></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="fcopy">Comme hier</button></div>
+      <div class="note">Pas de calories, juste une vue d'ensemble de ta journée.</div>
+    </div>
+  </section>
+
+<style>
+.wt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wt input{font:16px Figtree,sans-serif;width:7em;padding:10px;border-radius:10px;border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--card);color:var(--ink);min-height:44px}
+#wChart{display:block;width:100%;height:180px;margin-top:12px}
+.big{font:700 30px/1 var(--hf);color:var(--w2)}
+</style>
+  <section class="sec" data-tab="carnet">
+    <h2>Mon poids, une fois par semaine</h2>
+    <div class="card">
+      <p class="k" id="wDue"></p>
+      <div class="wt"><input type="text" id="wIn" inputmode="decimal" placeholder="ex. 92,5" aria-label="Poids en kilos"><button class="btn main" id="wSave">Enregistrer</button></div>
+      <p id="wSum" style="margin:12px 0 0"></p>
+      <svg id="wChart" role="img" aria-label="Courbe de poids semaine par semaine"></svg>
+      <div class="note">Le poids bouge d'une semaine à l'autre (eau, cycle, sel). C'est la tendance sur un mois qui compte. Pèse-toi le même jour, le matin, au réveil.</div>
+    </div>
+  </section>
+
+  <section class="sec" data-tab="today">
+    <h2>Défi surprise</h2>
+    <div class="card">
+      <p id="dare">Tire une carte quand tu as besoin d'un peu de piquant.</p>
+      <div class="row"><button class="btn main" id="draw">Tirer une carte</button></div>
+    </div>
+    <p class="note">Prototype : tes données restent dans ce navigateur. Les consignes de ton kiné passent avant tout ce que propose l'appli.</p>
+  </section>
+</div>
+
+<style>
+.toast{position:fixed;left:12px;right:12px;bottom:12px;max-width:560px;margin:auto;background:var(--card);backdrop-filter:blur(10px);border-radius:16px;padding:14px;box-shadow:0 6px 30px rgba(0,0,0,.35);display:none;z-index:5}
+.toast.show{display:block}
+.toast p{margin:0 0 10px;font:18px/1.35 var(--cf)}
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.set{padding:20px}
+.set h2{font-size:28px;margin-bottom:6px}
+.set h3{font-size:17px;margin:18px 0 8px}
+.win{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:6px;margin-bottom:8px}
+.set input,.set select{font:16px Figtree,sans-serif;padding:8px;border-radius:10px;border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--card);color:var(--ink);min-height:44px;width:100%}
+</style>
+<nav class="tabs" id="tabs"><button data-t="today" aria-pressed="true">Aujourd'hui</button><button data-t="carnet" aria-pressed="false">Carnet</button></nav>
+<div class="toast" id="toast" role="status"><p id="toastMsg"></p><div class="row"><button class="btn main" id="tDone">C'est fait</button><button class="btn" id="tLater">Pas dispo</button><button class="btn" id="tClose">Ignorer</button></div></div>
+
+<style>
+.gd{padding:20px}
+.gd h2{font-size:28px}
+.gd .stepn{color:var(--mut);font-size:14px;margin:6px 0 10px}
+.gd .stxt{font-size:20px;line-height:1.4;min-height:5.6em;margin:0 0 12px}
+.gd .timer{font:700 48px/1 var(--hf);color:var(--w2);margin:6px 0 12px}
+.dots{display:flex;gap:6px;margin-bottom:12px}
+.dots i{flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 15%,transparent)}
+.dots i.on{background:var(--acc)}
+.gd a{color:var(--w2)}
+</style>
+<dialog id="guide">
+  <div class="gd">
+    <h2 id="gTitle"></h2>
+    <div class="stepn" id="gN"></div>
+    <div class="dots" id="gDots"></div>
+    <p class="stxt" id="gTxt"></p>
+    <div class="timer" id="gTimer" hidden></div>
+    <div class="row"><button class="btn" id="gPrev">Précédent</button><button class="btn" id="gTime" hidden>Lancer le minuteur</button><button class="btn main" id="gNext">Suivant</button></div>
+    <p class="note" id="gVid"></p>
+    <div class="row" style="margin-top:10px"><button class="btn" id="gClose">Fermer</button></div>
+  </div>
+</dialog>
+
+<dialog id="settings">
+  <div class="set">
+    <h2>Réglages</h2>
+    <div class="note">Tout se change à tout moment. Si ça devient oppressant : mode doux, ou pause.</div>
+    <h3>Intensité</h3><div class="chips" id="lvls"></div>
+    <h3>Ton du coach</h3><div class="chips" id="tones"></div>
+    <h3>Langue du coach</h3><div class="chips" id="langs"></div>
+    <h3>Nom du coach</h3><input id="cname" maxlength="24" aria-label="Nom du coach">
+    <h3>Sons et vibrations</h3><div class="chips"><button class="chip" id="sndBtn" aria-pressed="true">Activés</button></div>
+    <h3>Visage de James</h3><div class="row"><label class="btn main" for="faceIn" style="display:inline-flex;align-items:center">Choisir une image</label><input type="file" id="faceIn" accept="image/*" hidden><button class="btn" id="faceDel">Retirer l'image</button></div><div class="note">L'image est recadrée en médaillon et reste uniquement sur ton appareil.</div>
+    <h3>Ambiance visuelle</h3><div class="chips" id="skins"></div>
+    <h3>Créneaux de rappel, mode <span id="wMode"></span></h3>
+    <div class="note" style="margin:-4px 0 8px">Un rappel par créneau, à une heure tirée au hasard dedans. « Pas dispo » le repousse au créneau suivant.</div>
+    <div id="wins"></div>
+    <div class="row"><button class="btn" id="notifBtn">Autoriser les notifications</button><button class="btn" id="testBtn">Tester un rappel</button></div>
+    <div class="note">Ces rappels ne s'affichent que quand l'appli est ouverte. Pour des rappels fiables, crée aussi des alarmes dans l'Horloge de ton téléphone.</div>
+    <h3>Mes données</h3>
+    <div class="row"><button class="btn" id="expBtn">Copier mes données</button><button class="btn" id="impBtn">Importer des données</button></div>
+    <div id="impBox" hidden><textarea id="impTxt" rows="4" style="width:100%;font:14px monospace;border-radius:10px;padding:8px;margin-top:8px;background:var(--card);color:var(--ink);border:2px solid color-mix(in srgb,var(--ink) 18%,transparent)" placeholder="Colle ici les données copiées"></textarea><div class="row"><button class="btn main" id="impGo">Remplacer mes données</button></div></div>
+    <div class="note" id="dataNote">Pour passer d'une version de l'appli à une autre sans perdre ta progression.</div>
+    <h3>Pause</h3>
+    <div class="chips"><button class="chip" id="pauseBtn" aria-pressed="false">Mettre l'appli en pause</button></div>
+    <div class="note">En pause : aucun rappel, aucun reproche.</div>
+    <h3>À éviter pour ton dos et ton épaule</h3>
+    <div class="note" style="font-size:15px">Abdos type crunch, toucher ses pieds jambes tendues, soulever une charge dos penché, poids au-dessus de la tête avec le bras gauche tant que le kiné ne l'a pas validé.</div>
+    <div class="row" style="margin-top:18px"><button class="btn main" id="closeSet">Fermer</button></div>
+  </div>
+</dialog>
+
+<style>
+/* simple et satisfaisant */
+.wrap{padding-bottom:96px}
+.card{border-left:0;border-radius:22px;padding:18px;position:relative;overflow:hidden}
+.card.done{opacity:1}
+.moodrow{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.moodrow .chip{flex:none}
+.mission h3{font-size:24px;margin:4px 0 8px}
+.mission p{color:var(--mut);margin:0 0 14px}
+.mission.done h3,.mission.done p{opacity:.45}
+.big{display:block;width:100%;min-height:58px;border:0;border-radius:18px;background:var(--acc);color:var(--accInk);font:600 18px Figtree,sans-serif;transition:transform .12s,background .3s,box-shadow .3s;box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 35%,transparent)}
+.big:active{transform:scale(.96)}
+.mission.done .big{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--mut);box-shadow:none}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;margin-top:8px;color:var(--mut)}
+.links button{border:0;background:none;color:var(--mut);font-size:14px;min-height:40px;padding:0 8px;text-decoration:underline;text-underline-offset:3px}
+.stamp{position:absolute;top:14px;right:14px;border:3px solid var(--acc);color:var(--acc);border-radius:6px;padding:2px 10px;font:20px 'Special Elite',serif;transform:rotate(-12deg);animation:stamp .35s cubic-bezier(.2,1.6,.4,1) both;pointer-events:none}
+@keyframes stamp{from{transform:rotate(-12deg) scale(2.6);opacity:0}to{transform:rotate(-12deg) scale(1);opacity:.9}}
+.glass{width:42px;height:52px;transition:transform .12s}
+.glass:active{transform:scale(.9)}
+.glass::after{content:"";position:absolute;left:0;right:0;bottom:0;height:0;background:color-mix(in srgb,var(--w2) 65%,transparent);transition:height .45s cubic-bezier(.3,1.4,.5,1)}
+.glass.on::after{height:78%}
+.chip{transition:transform .12s,background .2s}
+.chip:active{transform:scale(.93)}
+.hero .ring{position:absolute;left:12px;top:10px;width:58px;height:58px;z-index:1}
+.ring circle{transition:stroke-dashoffset .8s cubic-bezier(.3,1.2,.4,1)}
+.nw{animation:lit 1.4s ease-out}
+@keyframes lit{0%{transform:scale(.2);opacity:0;filter:brightness(2.5)}60%{transform:scale(1.25);opacity:1;filter:brightness(1.6)}100%{transform:scale(1);filter:none}}
+.spark{position:fixed;width:7px;height:7px;border-radius:50%;background:var(--w2);pointer-events:none;z-index:9}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);z-index:4}
+.tabs button{flex:1;max-width:220px;min-height:48px;border:0;border-radius:14px;background:none;color:var(--mut);font:600 16px Figtree,sans-serif}
+.tabs button[aria-pressed=true]{background:color-mix(in srgb,var(--w2) 22%,transparent);color:var(--ink)}
+.toast{bottom:84px}
+.round{width:52px;height:52px;border-radius:50%;font-size:22px;padding:0}
+.brand{display:block;font:15px 'Special Elite',serif;color:var(--w2);margin-bottom:2px}
+.bignum{font:700 34px var(--hf);min-width:4em;text-align:center}
+[data-tab][hidden]{display:none}
+</style>
+<script>
+{
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const dkey=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='jardin-sante-v1';
+let S;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=S||{};
+const WDEF={boulot:[{a:'06:30',b:'08:30',k:'souplesse'},{a:'12:00',b:'13:30',k:'bouger'},{a:'15:00',b:'17:00',k:'eau'}],vacances:[{a:'09:30',b:'11:00',k:'bouger'},{a:'14:00',b:'16:00',k:'eau'},{a:'18:00',b:'19:30',k:'souplesse'}]};
+S.set=Object.assign({tone:'brulant',skin:'noir',lvl:1,pause:false,mode:'boulot',cname:'Rufus',win:WDEF,v:5,lang:'en'},S.set||{});
+if(!S.set.v||S.set.v<2){S.set.skin='noir';S.set.tone='polar';S.set.win=WDEF}
+if(!S.set.v||S.set.v<3){S.set.cname='James'}
+if(!S.set.v||S.set.v<4){if(!S.set.cname||S.set.cname==='James')S.set.cname='Rufus';S.set.tone='brulant'}
+if(S.set.v!==5){S.set.v=5;S.set.lang='en'}
+S.days=S.days||{};S.flowers=S.flowers||[];S.weights=S.weights||[];S.fired=S.fired||{};S.snooze=S.snooze||[];
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const T=dkey();
+const D=S.days[T]=Object.assign({mood:'forme',water:0,done:{},mini:{},pick:{},plate:[],bonus:{},rt:{},food:[]},S.days[T]||{});
+D.rt=D.rt||{};D.food=D.food||[];D.sleep=D.sleep||{h:null,q:null};
+const poorSleep=()=>D.sleep.q===0||(D.sleep.h!==null&&D.sleep.h<6);
+
+const MOODS=[['forme','En forme'],['fatigue','Fatiguée'],['ventre','Ventre sensible'],['epaule','Épaule qui tire'],['charge','Journée chargée']];
+const LV=['Doux','Normal','Ambitieux'];
+const WATER=[6,8,10];
+// m: b = boulot, v = vacances
+const MOVE=[
+ {t:'Marche du midi',d:'20 min autour du boulot, à un rythme où tu peux encore parler : la « zone 2 ».',mi:'10 min, juste le tour du pâté de maisons',l:[0,1,2],m:'b',soft:1},
+ {t:'Piscine du midi',d:'20 min de nage douce. Brasse tête dans l\'eau ou dos crawlé : la brasse tête hors de l\'eau creuse le bas du dos.',mi:'10 min de marche dans l\'eau',l:[1,2],m:'bv',sh:1},
+ {t:'Escaliers malins',d:'Aujourd\'hui, tous les escaliers à pied, et un détour de 5 min à chaque pause.',mi:'Un seul étage à pied',l:[0,1,2],m:'b',soft:1},
+ {t:'Renfo debout',d:'2 tours : 10 assis-debout sur une chaise, 10 montées sur la pointe des pieds, 10 pas de côté avec l\'élastique aux genoux.',mi:'1 seul tour',l:[0,1,2],m:'bv'},
+ {t:'Marche avec accélérations',d:'25 min, dont 4 fois 1 min un peu plus vite (essoufflée mais pas à bout).',mi:'10 min avec 1 accélération',l:[2],m:'bv'},
+ {t:'Grande balade nature',d:'45 min à 1 h dans la nature autour de chez toi. Repère trois couleurs différentes.',mi:'20 min jusqu\'au premier beau point de vue',l:[0,1,2],m:'v',soft:1},
+ {t:'Vélo électrique',d:'1 h en assistance moyenne, avec une pause café au milieu.',mi:'Un tour de 20 min',l:[1,2],m:'v'},
+ {t:'Circuit renfo maison',d:'3 tours : 12 squats vers la chaise, 12 ponts fessiers, 8 fentes arrière par jambe, 12 rowings à l\'élastique.',mi:'1 tour',l:[1,2],m:'bv'},
+ {t:'Marche rapide 40 min',d:'40 min d\'un bon pas : tu peux parler, mais en phrases courtes.',mi:'20 min d\'un bon pas',l:[1,2],m:'bv'},
+ {t:'Trot-marche',d:'Après 5 min de marche : 8 fois (1 min de petit trot + 2 min de marche), sur terrain souple.',mi:'4 fois (1 min de trot + 2 min de marche)',l:[2],m:'bv'},
+ {t:'Piscine fractionnée',d:'8 longueurs tranquilles, puis 6 fois (1 longueur plus vite + 1 lente), puis 4 tranquilles.',mi:'3 fois (1 longueur vite + 1 lente)',l:[2],m:'bv',sh:1},
+ {t:'Vélo avec côtes',d:'45 min, assistance faible dans les côtes pour que les jambes travaillent vraiment.',mi:'20 min avec une côte',l:[2],m:'v'},
+ {t:'Piscine et lenteur',d:'30 min de nage douce, puis 10 min à flotter sans rien faire.',mi:'15 min dans l\'eau',l:[1,2],m:'v',sh:1}
+];
+const FLEX=[
+ {t:'Respiration et bascule du bassin',d:'Allongée, genoux pliés : 10 respirations par le ventre, puis 10 bascules douces du bassin.',mi:'5 respirations',soft:1},
+ {t:'Chat-vache tout doux',d:'À quatre pattes, 8 mouvements lents, sans forcer l\'amplitude.',mi:'4 mouvements',sh:1},
+ {t:'Étirement des hanches',d:'Fente basse, genou arrière au sol (sur un coussin), 30 s par côté, buste droit.',mi:'15 s par côté'},
+ {t:'Étirement fessier couché',d:'Sur le dos, une cheville posée sur le genou opposé, 30 s par côté.',mi:'15 s par côté',soft:1},
+ {t:'Yoga doux 10 min',d:'Une courte séance « dos » ou « débutant », sans flexion avant jambes tendues.',mi:'3 postures que tu aimes',sh:1},
+ {t:'Bird-dog adapté',d:'À quatre pattes, tends une jambe derrière toi, 8 fois par côté, dos bien plat. Le bras seulement si l\'épaule est d\'accord.',mi:'4 fois par côté'},
+ {t:'Étirements de bureau',d:'Assise : rouler doucement les épaules, étirer la nuque, ouvrir la poitrine, 2 min.',mi:'3 grandes respirations, épaules relâchées',soft:1,m:'b'},
+ {t:'Ischios avec sangle',d:'Allongée, une jambe tendue vers le plafond tenue par l\'élastique, 30 s par jambe, 2 fois.',mi:'20 s par jambe',soft:1},
+ {t:'Étirement des cuisses et mollets',d:'Quadriceps couchée sur le côté, puis mollets contre le mur : 30 s par position et par côté.',mi:'Juste les mollets, 20 s par côté'},
+ {t:'Papillon et ouverture des hanches',d:'Assise dos au mur, plantes des pieds jointes, genoux qui s\'ouvrent : 1 min en respirant.',mi:'30 s',soft:1},
+ {t:'Ouverture de la poitrine',d:'Avant-bras droit contre un cadre de porte, tourne doucement le buste : 30 s, 2 fois. Côté gauche si le kiné est d\'accord.',mi:'20 s',sh:1},
+ {t:'Pilates du tronc',d:'3 tours : 10 dead bugs jambes seules, 12 ponts fessiers, 12 « coquillages » par côté avec l\'élastique.',mi:'1 tour',l:[1,2]},
+ {t:'Gainage latéral sur genoux',d:'Couchée sur le côté, appui sur l\'avant-bras droit et les genoux : 3 fois 20 s. Le côté gauche seulement si l\'épaule va bien.',mi:'2 fois 15 s',l:[2],sh:1},
+ {t:'Mobilité complète 15 min',d:'Enchaîne : bascule du bassin, chat-vache, fente basse, étirement fessier, rotation douce du haut du dos couchée sur le côté.',mi:'Les 3 premiers mouvements',l:[1,2],sh:1}
+];
+// Pas à pas : [texte, secondes de minuteur (0 = pas de minuteur)], q = recherche vidéo
+const HOW={
+ 'Ischios avec sangle':{s:[['Allongée sur le dos, une jambe pliée pied au sol.',0],['Passe l\'élastique sous le pied de l\'autre jambe et monte-la vers le plafond, genou presque tendu. Bas du dos posé au sol.',30],['Change de jambe.',30],['Recommence une fois de chaque côté. Ça étire, ça ne fait pas mal.',60]],q:'étirement ischio jambiers allongé sangle'},
+ 'Étirement des cuisses et mollets':{s:[['Couchée sur le côté, attrape la cheville du dessus et ramène le talon vers la fesse, sans creuser le dos.',30],['Change de côté.',30],['Debout face au mur, mains au mur, une jambe tendue derrière, talon au sol.',30],['Change de jambe.',30]],q:'étirement quadriceps couché sur le côté'},
+ 'Papillon et ouverture des hanches':{s:[['Assise, dos contre le mur, plantes des pieds l\'une contre l\'autre.',0],['Laisse les genoux s\'ouvrir vers le sol, sans appuyer dessus. Respire lentement.',60]],q:'posture papillon yoga débutant'},
+ 'Ouverture de la poitrine':{s:[['Avant-bras droit posé contre un cadre de porte, coude à hauteur d\'épaule.',0],['Avance d\'un pas et tourne doucement le buste vers la gauche, jusqu\'à sentir l\'avant de l\'épaule s\'étirer.',30],['Relâche, puis recommence.',30],['Côté gauche seulement si le kiné est d\'accord.',0]],q:'étirement pectoraux cadre de porte'},
+ 'Circuit renfo maison':{s:[['Squats vers la chaise : pieds largeur de hanches, descends les fesses vers la chaise sans t\'asseoir, dos droit, remonte. 12 fois.',60],['Pont fessier : sur le dos, genoux pliés, soulève le bassin en serrant les fesses, sans creuser le dos. 12 fois.',60],['Fentes arrière : une main au mur, recule une jambe et plie les deux genoux, buste droit. 8 par jambe.',75],['Rowing : élastique accroché à une poignée de porte, tire les coudes vers l\'arrière en serrant les omoplates. Le bras gauche seulement si le kiné valide. 12 fois.',60],['Pause, de l\'eau, et on recommence : 3 tours en tout.',90]],q:'circuit renforcement débutant maison sans saut'},
+ 'Marche rapide 40 min':{s:[['Échauffe-toi en marchant normalement.',300],['Accélère : pas plus courts et plus rapides, bras pliés qui accompagnent.',2100],['Ralentis pour finir.',300]],q:'marche rapide technique'},
+ 'Trot-marche':{s:[['Marche pour t\'échauffer.',300],['1 min de petit trot très lent (tu peux parler), puis 2 min de marche. Recommence 8 fois.',1440],['Marche pour finir. Terrain souple de préférence, pour ton dos.',300]],q:'alterner marche course débutant'},
+ 'Piscine fractionnée':{s:[['8 longueurs tranquilles.',0],['1 longueur plus vite, 1 longueur lente. 6 fois.',0],['4 longueurs tranquilles pour finir.',0]],q:'entraînement natation débutant fractionné'},
+ 'Vélo avec côtes':{s:[['Échauffe-toi 10 min sur le plat.',600],['Dans les côtes, baisse l\'assistance et pédale en souplesse : les jambes travaillent, le souffle accélère.',1800],['Retour tranquille.',600]],q:''},
+ 'Pilates du tronc':{s:[['Dead bug jambes seules : sur le dos, genoux pliés en l\'air à 90°, bas du dos collé au sol. Descends un talon vers le sol, reviens, alterne. 10 fois.',60],['Pont fessier : soulève le bassin en serrant les fesses, sans creuser le dos. 12 fois.',60],['Coquillage : couchée sur le côté, élastique au-dessus des genoux, pieds collés, ouvre le genou du dessus. 12 par côté.',90],['Recommence : 3 tours.',0]],q:'dead bug débutant kiné dos'},
+ 'Gainage latéral sur genoux':{s:[['Couchée sur le côté droit, coude sous l\'épaule, genoux pliés.',0],['Soulève le bassin pour former une ligne des genoux à la tête. Respire.',20],['Repose-toi, puis recommence 2 fois.',60],['Côté gauche seulement si l\'épaule est d\'accord.',0]],q:'gainage latéral sur genoux débutant'},
+ 'Mobilité complète 15 min':{s:[['Bascule du bassin, allongée : 10 fois.',60],['Chat-vache lent : 8 fois.',60],['Fente basse, genou au sol : 30 s par côté.',60],['Étirement fessier couché : 30 s par côté.',60],['Couchée sur le côté, genoux pliés : ouvre le bras du dessus vers l\'arrière en suivant la main des yeux. 8 par côté, sans forcer.',90]],q:'mobilité dos doux routine 15 minutes'},
+ 'Marche du midi':{s:[['Chaussures confortables, une bouteille d\'eau.',0],['Marche à un rythme où tu peux parler, mais pas chanter.',1200],['Épaules relâchées, bras qui balancent naturellement, regard loin devant.',0]],q:'marche zone 2 expliquée'},
+ 'Piscine du midi':{s:[['Échauffe-toi en marchant dans l\'eau.',120],['Nage doucement : brasse en soufflant dans l\'eau, ou dos crawlé si l\'épaule va bien.',900],['Une longueur, une pause : c\'est permis.',0],['Termine en marchant dans l\'eau.',120]],q:'brasse débutant respiration tête dans l\'eau'},
+ 'Escaliers malins':{s:[['Aujourd\'hui, chaque escalier se monte à pied, en posant tout le pied sur la marche.',0],['À chaque pause, fais un détour de 5 min avant de revenir.',300]],q:''},
+ 'Renfo debout':{s:[['Assis-debout : assieds-toi au bord d\'une chaise, lève-toi sans les mains, rassieds-toi lentement. 10 fois.',60],['Pointes de pieds : une main au mur, monte sur la pointe, redescends lentement. 10 fois.',45],['Pas de côté : élastique au-dessus des genoux, genoux un peu fléchis, 10 pas à droite puis 10 à gauche.',60],['Respire, bois une gorgée, et refais un tour si tu es en version normale.',30]],q:'exercice assis debout chaise débutant'},
+ 'Marche avec accélérations':{s:[['Marche tranquille pour t\'échauffer.',300],['1 min plus vite (tu peux encore dire quelques mots), puis 3 min à ton rythme. Recommence 4 fois.',960],['Termine par une marche tranquille.',300]],q:'marche fractionnée débutant'},
+ 'Grande balade nature':{s:[['Choisis un chemin de 45 min à 1 h, prends de l\'eau.',0],['Rythme confortable, pauses autorisées.',2700],['Repère trois couleurs différentes en chemin.',0]],q:''},
+ 'Vélo électrique':{s:[['Casque, freins et pneus vérifiés.',0],['Assistance moyenne, terrain plutôt plat. Pédale sans forcer.',1800],['Pause café, puis retour tranquille.',1800]],q:''},
+ 'Piscine et lenteur':{s:[['Nage doucement, en brasse tête dans l\'eau ou sur le dos.',1800],['Puis flotte sur le dos, bras écartés, et respire.',600]],q:'flotter sur le dos piscine débutant'},
+ 'Respiration et bascule du bassin':{s:[['Allonge-toi sur le dos, genoux pliés, pieds à plat écartés de la largeur des hanches.',0],['Mains sur le ventre : inspire par le nez en gonflant le ventre, expire lentement par la bouche.',60],['En expirant, colle doucement le bas du dos au sol (le bassin bascule vers toi). En inspirant, relâche.',60],['Petite amplitude, aucune douleur. Si ça tire, fais plus petit.',0]],q:'bascule du bassin allongé exercice dos'},
+ 'Chat-vache tout doux':{s:[['À quatre pattes : mains sous les épaules, genoux sous les hanches.',0],['Inspire : creuse un peu le dos, regard devant.',0],['Expire : arrondis le dos, menton vers la poitrine.',0],['Enchaîne lentement, 8 fois, sans forcer.',60],['Si l\'épaule tire, pose-toi sur les avant-bras.',0]],q:'chat vache yoga débutant'},
+ 'Étirement des hanches':{s:[['Genou droit au sol sur un coussin, pied gauche devant, genou à 90°.',0],['Rentre un peu le ventre et avance doucement le bassin : ça étire l\'avant de la hanche droite.',30],['Change de côté.',30],['Buste droit, sans creuser le bas du dos.',0]],q:'étirement psoas fente basse'},
+ 'Étirement fessier couché':{s:[['Sur le dos, genoux pliés.',0],['Pose la cheville droite sur le genou gauche. Si besoin, tire doucement la cuisse gauche vers toi.',30],['Change de côté.',30]],q:'étirement piriforme couché'},
+ 'Yoga doux 10 min':{s:[['Choisis une vidéo « yoga dos débutant » d\'environ 10 min (lien ci-dessous).',0],['Évite les flexions avant jambes tendues et les torsions forcées.',0],['Garde ce qui fait du bien, saute le reste.',600]],q:'yoga doux dos débutant 10 minutes'},
+ 'Bird-dog adapté':{s:[['À quatre pattes, dos plat comme une table.',0],['Tends la jambe droite derrière toi à hauteur de hanche, sans creuser le dos. Tiens 3 secondes.',0],['Reviens, change de jambe. 8 fois par côté.',90],['Ajoute le bras opposé seulement si l\'épaule est d\'accord.',0]],q:'bird dog exercice dos'},
+ 'Étirements de bureau':{s:[['Assise au bord de la chaise, pieds bien au sol.',0],['Roule les épaules vers l\'arrière, doucement, 10 fois.',30],['Penche l\'oreille vers l\'épaule, de chaque côté.',40],['Mains sur les cuisses, ouvre la poitrine et respire profondément.',30]],q:'étirements au bureau nuque épaules'}
+};
+const FOODTAGS=['Légumes','Fruits','Protéines','Féculents','Laitage','Sucré','Gras / frit','Boisson sucrée','Alcool'];
+const MEALS=['Petit-déj','Midi','Collation','Souper'];
+const SIZES=['Léger','Normal','Copieux'];
+const PLATE=['Des légumes ou des fruits à ce repas','Une source de protéines (œufs, poisson, légumineuses, yaourt…)','De l\'eau plutôt qu\'une boisson sucrée'];
+const LINES={
+ doux:['Un petit pas aujourd\'hui compte autant qu\'un grand.','Journée chargée ? La version mini suffit largement.','Tu n\'as rien à rattraper. On repart d\'ici.','Un verre d\'eau, c\'est déjà prendre soin de toi.'],
+ polar:['La pluie tombe sur la ville. Toi, tu as rendez-vous avec vingt minutes de marche. Je ne pose pas de questions.','Dans ce métier, on apprend une chose : l\'eau résout plus d\'affaires qu\'on ne croit. Bois un verre.','Ton dos m\'a laissé un message. Il veut parler. Cinq minutes d\'étirements, ce soir.','Les canapés ont toujours un alibi. Ne les crois pas.','Chaque tuile posée, c\'est une manche gagnée.','J\'ai vu passer des femmes décidées dans cette ville. Tu en fais partie. Ta mission t\'attend.'],
+ decale:['Ton verre d\'eau m\'a confié qu\'il se sentait seul. Fais quelque chose.','Je confirme : le canapé ne disparaît pas si tu sors 10 minutes. Je surveille.','Le chat-vache n\'implique ni chat, ni vache. Je suis aussi déçu que toi.','Mission du jour : être une plante. Boire, s\'étirer, prendre la lumière.'],
+ brulant:['Vingt minutes de marche. Tu reviens les joues roses, le souffle un peu court… Je ne dirai pas à quoi ça me fait penser.','Un verre d\'eau. Lentement. Je regarde, je ne dis rien. Enfin, presque rien.','Ce soir, sur le tapis, tu t\'étires et je prends des notes. Purement professionnel, évidemment.','Tu sais ce qui me fait de l\'effet ? Une femme qui tient parole. Va marcher, et reviens me le prouver.','Le pont fessier, c\'est excellent pour le dos. Et pour mon moral aussi, mais ça, c\'est une autre histoire.','J\'aime quand tu transpires un peu. Pour ta santé, bien sûr. Surtout pour ta santé.','Je baisse la lumière, je mets du jazz. Toi, tu enfiles ta tenue de sport. Le reste, on verra.','Ta souplesse progresse. Mon imagination aussi, d\'ailleurs.'],
+ galant:['Il pleut. J\'ai gardé une place pour toi sous le réverbère. Vingt minutes de marche, et je te raconte la suite.','Tu as cette façon de revenir, même après une journée chargée. Je remarque ces choses-là.','Si j\'avais un chapeau à soulever devant quelqu\'un aujourd\'hui, ce serait devant toi.','Prends ton temps. Les plus belles choses ne se pressent pas. Tes étirements non plus.','On dit que la constance est séduisante. Je confirme : je t\'ai vue faire.','Un verre d\'eau ? Je lève le mien. À toi.','Ce soir, cinq minutes sur le tapis, lumière douce. Je reste dans l\'ombre, promis.'],
+ charme:['Je ne dis pas que j\'attends ta marche… mais j\'ai mis mon plus beau chapeau.','Bois un verre d\'eau. Pour ta peau. Bon, un peu pour me faire plaisir aussi.','Rendez-vous à la piscine ? Je promets de ne regarder que le chrono.','Cinq minutes d\'étirements ce soir : toi, le tapis, et moi qui applaudis discrètement.','Tu as fait ta mission ? Je savais que tu avais du caractère. J\'aime ça.']
+};
+const DONE={doux:'Bravo. Une étape de plus.',polar:'Affaire classée. Une tuile de plus dans la mosaïque.',decale:'Mission accomplie. Même le réverbère applaudit.',charme:'Impressionnant. Je fais semblant de ne pas être ébloui.',galant:'Élégant, comme toujours. Une tuile de plus, posée en ton honneur.',brulant:'Mission accomplie. Viens là que je te félicite comme il se doit… avec une tuile en or.'};
+const PAUSE='Pause. Je range le dossier pour l\'instant. Reviens quand tu veux.';
+const DARES=['Danse sur un morceau de jazz entier, porte fermée.','Va toucher l\'écorce de trois arbres différents.','Marche 5 min comme une détective qui file quelqu\'un : discrète, mais rapide.','Bois un verre d\'eau avec une rondelle de citron, comme au bar d\'un grand hôtel.','10 montées sur la pointe des pieds pendant que l\'eau chauffe.','Photographie la plus belle ombre que tu croises aujourd\'hui.','Étire-toi pendant tout un générique de série.','Prépare ta bouteille d\'eau pour demain et pose-la devant la porte.','Trois grandes respirations à la fenêtre ouverte, yeux fermés.','Prends l\'escalier en imaginant qu\'on te suit. Ne te retourne pas.'];
+const TONES=[['polar','Polar'],['charme','Charmeur'],['galant','Très charmant'],['brulant','Brûlant'],['decale','Décalé'],['doux','Bienveillant']];
+const SKINS=[['noir','Sombre élégant'],['aquarelle','Aquarelle'],['delacroix','Delacroix'],['jardin','Jardin']];
+const KINDS=[['eau','Boire'],['bouger','Bouger'],['souplesse','Souplesse'],['assiette','Assiette']];
+const MODES=[['boulot','Mode boulot'],['vacances','Mode vacances']];
+
+
+
+const tone=()=>S.set.pause?'doux':S.set.tone;
+const EN={
+ lines:{
+  doux:["A small step today counts as much as a big one.","Busy day? The mini version is more than enough.","You have nothing to catch up on. We start again from here.","A glass of water is already taking care of yourself."],
+  polar:["Rain on the city. You've got a date with twenty minutes of walking. I don't ask questions.","In this line of work you learn one thing: water solves more cases than you'd think. Have a glass.","Your back left me a message. It wants to talk. Five minutes of stretching, tonight.","Sofas always have an alibi. Don't believe them.","Every tile you lay is a round won.","I've seen determined women walk through this town. You're one of them. Your mission is waiting."],
+  decale:["Your glass of water told me it feels lonely. Do something.","Confirmed: the sofa won't vanish if you go out for 10 minutes. I'm watching it.","Cat-cow involves neither a cat nor a cow. I'm as disappointed as you are.","Today's mission: be a plant. Drink, stretch, get some light."],
+  brulant:["Twenty minutes of walking. You come back pink-cheeked, a little out of breath… I won't say what that makes me think of.","A glass of water. Slowly. I'm watching, I'm not saying a word. Well, almost.","Tonight, on the mat: you stretch, I take notes. Strictly professional, of course.","You know what really gets to me? A woman who keeps her word. Go for that walk, and come back to prove it.","Glute bridges are excellent for your back. And for my morale too, but that's another story.","I like it when you sweat a little. For your health, of course. Mostly for your health.","I dim the lights, put on some jazz. You slip into your workout clothes. We'll see about the rest.","Your flexibility is improving. So is my imagination, by the way."],
+  galant:["It's raining. I saved you a spot under the streetlight. Twenty minutes of walking, and I'll tell you the rest.","You have this way of coming back, even after a long day. I notice these things.","If I had a hat to tip to anyone today, it would be to you.","Take your time. The finest things are never rushed. Neither are your stretches.","They say consistency is attractive. I can confirm: I've watched you.","A glass of water? I'll raise mine. To you.","Tonight, five minutes on the mat, soft light. I'll stay in the shadows, I promise."],
+  charme:["I'm not saying I'm waiting for your walk… but I did put on my best hat.","Drink some water. For your skin. Well, a little to please me, too.","Meet you at the pool? I promise I'll only look at the stopwatch.","Five minutes of stretching tonight: you, the mat, and me quietly applauding.","Mission done? I knew you had character. I like that."]
+ },
+ done:{doux:"Well done. One more step.",polar:"Case closed. One more tile in the mosaic.",decale:"Mission accomplished. Even the streetlight is clapping.",charme:"Impressive. I'm pretending not to be dazzled.",galant:"Elegant, as always. Another tile, laid in your honour.",brulant:"Mission accomplished. Come here so I can congratulate you properly… with a golden tile."},
+ pause:"Pause. I'm putting the file away for now. Come back whenever you like.",
+ rmsg:{
+  eau:{brulant:"Drink a glass of water. I want those lips hydrated. For strictly medical reasons.",galant:"A glass of water? I'll raise mine. To you.",doux:"Gentle reminder: a glass of water?",polar:"A glass of water. Neat, no ice. The only drink I recommend at this hour.",decale:"Your glass of water is sulking. Go and see it.",charme:"A glass of water? I'll drink to you."},
+  bouger:{brulant:"Put your trainers on. I want to see you come back breathless, cheeks on fire.",galant:"The city is waiting outside. So am I, a little. Twenty minutes, and you'll tell me all about it.",doux:"Time to move a little? Even 5 minutes.",polar:"Time to head out. Walk. Watch the city. Nobody needs to know.",decale:"Your legs are asking whether they're still on the team.",charme:"Your movement mission is waiting. So am I, a little."},
+  souplesse:{brulant:"The mat is waiting. So am I. Stretch slowly… and take all the time you need.",galant:"The mat, soft light, five minutes just for you. I'll close the door on my way out.",doux:"A few minutes of stretching?",polar:"The mat is rolled out. The case of the stiff back won't solve itself.",decale:"Your yoga mat has filed a complaint.",charme:"You, the mat, five minutes. I'll dim the lights."},
+  assiette:{brulant:"Eat well. I have plans for your energy tonight. A walk, obviously.",galant:"Some colour on your plate today. You deserve a lovely meal.",doux:"Next meal: a vegetable, some protein?",polar:"Next meal, I want vegetables at the scene. And a protein as a witness.",decale:"The vegetables are staging a protest in your fridge.",charme:"Your plate deserves to be as pretty as you are."}
+ },
+ tr:{
+  "Journée complète. Tu m'as épuisé, et je n'ai même pas bougé.":"Full day. You've worn me out, and I haven't even moved.",
+  "Journée complète. Je lève mon verre, et je n'ai rien à ajouter.":"Full day. I raise my glass, and I have nothing to add.",
+  "Journée complète. La ville entière est au courant.":"Full day. The whole city knows about it.",
+  "Journée complète. Bravo !":"Full day. Well done!",
+  "Vacances. On ralentit, on respire, on prend le temps de marcher loin.":"Holidays. We slow down, we breathe, we take time to walk far.",
+  "Retour au bureau. On glisse le mouvement dans les interstices de la journée.":"Back to work. We slip movement into the gaps of the day.",
+  "Noté dans le carnet. Pas de jugement, juste les faits.":"Noted in the file. No judgement, just the facts.",
+  "C'est noté.":"Noted.",
+  "Rien de noté hier. On commence aujourd'hui.":"Nothing logged yesterday. We start today.",
+  "Copié depuis hier. Corrige ce qui a changé.":"Copied from yesterday. Fix whatever changed.",
+  "Nuit courte ? Ce soir, au lit tôt. Seule… et c'est bien dommage.":"Short night? Early to bed tonight. Alone… which is a real shame.",
+  "Nuit courte ? Ce soir, couche-toi tôt. C'est un ordre, très doucement donné.":"Short night? Go to bed early tonight. That's an order, very gently given.",
+  "Nuit agitée ? On lève le pied aujourd'hui. Même les meilleurs détectives dorment.":"Restless night? We ease off today. Even the best detectives sleep.",
+  "Petite nuit : on y va doucement aujourd'hui.":"Short night: we take it easy today.",
+  "Ça descend. Moi, c'est ma température qui monte.":"It's going down. Meanwhile, my temperature is going up.",
+  "Je ne commente pas le chiffre. Je commente la constance : remarquable.":"I won't comment on the number. I'll comment on the consistency: remarkable.",
+  "Les chiffres ne mentent pas. Ça descend. Continue comme ça.":"Numbers don't lie. It's going down. Keep it up.",
+  "Ça descend. Bravo pour la régularité.":"It's going down. Well done for keeping at it.",
+  "Le poids varie d'une semaine à l'autre. On regarde la tendance sur un mois, pas un chiffre.":"Weight varies from week to week. We look at the trend over a month, not one number.",
+  "Pesée notée. Rendez-vous dans une semaine.":"Weigh-in logged. See you in a week.",
+  "Pas de créneau libre ? Pas grave. Demain est un autre dossier.":"No free slot? Never mind. Tomorrow is another case."
+ }
+};
+const isEN=()=>S.set.lang!=='fr';
+Object.keys(DONE).forEach(k=>EN.tr[DONE[k]]=EN.done[k]);
+const lines=()=>(isEN()?EN.lines:LINES)[tone()]||(isEN()?EN.lines:LINES).doux;
+let li=Math.floor(Math.random()*6);
+function coach(msg){if(msg&&isEN())msg=EN.tr[msg]||msg;$('coach').textContent=msg||(S.set.pause?(isEN()?EN.pause:PAUSE):lines()[li%lines().length])}
+
+function pool(kind){
+  const md=S.set.mode==='boulot'?'b':'v',src=kind==='bouger'?MOVE:FLEX;
+  let p=src.filter(x=>(!x.l||x.l.includes(S.set.lvl))&&(!x.m||x.m.includes(md)));
+  if(D.mood==='ventre'||D.mood==='fatigue'||poorSleep())p=p.filter(x=>x.soft);
+  if(D.mood==='epaule')p=p.filter(x=>!x.sh);
+  return p.length?p:src.filter(x=>x.soft);
+}
+function mission(kind){const p=pool(kind);return p[((D.pick[kind]||0)+new Date().getDate())%p.length]}
+
+let justLit=false,tapX=innerWidth/2,tapY=innerHeight/2;
+addEventListener('pointerdown',e=>{tapX=e.clientX;tapY=e.clientY},true);
+let AC=null;
+function chime(big){if(S.set.sound===false)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(big?[659,880,1175]:[880]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.09);g.gain.linearRampToValueAtTime(.12,t+i*.09+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.09+.5);o.connect(g).connect(AC.destination);o.start(t+i*.09);o.stop(t+i*.09+.55)})}catch(e){}}
+function buzz(p){if(S.set.sound===false)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function burst(x,y,n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<n;i++){const d=document.createElement('span');d.className='spark';d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);const a=Math.random()*Math.PI*2,r=40+Math.random()*70;d.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r}px)) scale(.2)`,opacity:0}],{duration:600+Math.random()*300,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>d.remove()}}
+function celebrate(){chime(true);buzz([30,40,30]);burst(tapX,tapY,18)}
+function flower(size){justLit=true;celebrate();S.flowers.push({x:20+Math.random()*360,y:150+Math.random()*60,c:Math.floor(Math.random()*5),r:size||1})}
+
+const MCOLS=['#e8b04a','#b3262e','#2f7f8a','#ece3d2','#a06a3a'];
+const MC=16,MR=8,MT=MC*MR;
+const MORDER=(()=>{const cx=(MC-1)/2,cy=(MR-1)/2;return [...Array(MT).keys()].sort((a,b)=>{const da=Math.hypot(a%MC-cx,(Math.floor(a/MC)-cy)*1.4),db=Math.hypot(b%MC-cx,(Math.floor(b/MC)-cy)*1.4);return da-db||Math.atan2(Math.floor(a/MC)-cy,a%MC-cx)-Math.atan2(Math.floor(b/MC)-cy,b%MC-cx)})})();
+function mosaicScene(n){
+  const round=Math.floor(n/MT),k=n%MT||(n?MT:0),on=new Set(MORDER.slice(0,n&&n%MT===0?MT:k)),last=MORDER[(k||MT)-1];
+  const sz=25,cx=(MC-1)/2,cy=(MR-1)/2;let t='';
+  for(let i=0;i<MT;i++){
+    const c=i%MC,r=Math.floor(i/MC),x=c*sz,y=r*sz+15,ring=Math.floor(Math.max(Math.abs(c-cx),Math.abs(r-cy)*1.6));
+    const a=MCOLS[(ring+round)%5],b=MCOLS[(ring+round+2)%5],flip=(c<cx)!==(r<cy);
+    const t1=flip?`${x},${y} ${x+sz},${y} ${x},${y+sz}`:`${x},${y} ${x+sz},${y} ${x+sz},${y+sz}`;
+    const t2=flip?`${x+sz},${y} ${x+sz},${y+sz} ${x},${y+sz}`:`${x},${y} ${x+sz},${y+sz} ${x},${y+sz}`;
+    const lit=on.has(i),cls=justLit&&i===last?' class="nw" style="transform-origin:'+(x+sz/2)+'px '+(y+sz/2)+'px"':'';
+    t+=`<g${cls}><polygon points="${t1}" fill="${lit?a:'#1e1c19'}"/><polygon points="${t2}" fill="${lit?b:'#26231f'}"/></g>`;
+  }
+  let grout='';for(let c=0;c<=MC;c++)grout+=`<line x1="${c*sz}" y1="15" x2="${c*sz}" y2="${15+MR*sz}"/>`;for(let r=0;r<=MR;r++)grout+=`<line x1="0" y1="${15+r*sz}" x2="400" y2="${15+r*sz}"/>`;
+  return `<rect width="400" height="230" fill="#161512"/>${t}<g stroke="#e8b04a" stroke-opacity=".28" stroke-width="1.2">${grout}</g>${round?`<text x="392" y="226" text-anchor="end" font-size="10" fill="#a89e8c">Mosaïque n°${round+1}</text>`:''}`;
+}
+function gardenScene(){
+  const cs=getComputedStyle(document.body);
+  const cols=[cs.getPropertyValue('--acc'),cs.getPropertyValue('--w2'),cs.getPropertyValue('--w1'),'#b56ab0','#f0c94a'];
+  const fl=S.flowers.slice(-80).sort((a,b)=>a.y-b.y).map(f=>{
+    const s=7*f.r,c=cols[f.c%cols.length];
+    const pet=[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="${-s}" rx="${s*.55}" ry="${s}" transform="rotate(${a})" fill="${c}" opacity=".6"/>`).join('');
+    return `<g transform="translate(${f.x.toFixed(1)} ${f.y.toFixed(1)})"><path d="M0 0 Q3 18 0 34" stroke="#5b8f5a" stroke-width="2" fill="none" opacity=".7"/><g filter="url(#wc)">${pet}<circle r="${s*.4}" fill="#f6d36b"/></g></g>`;
+  }).join('');
+  return `<defs><filter id="wc"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/><feGaussianBlur stdDeviation=".6"/></filter><filter id="wash"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="3"/><feDisplacementMap in="SourceGraphic" scale="22"/><feGaussianBlur stdDeviation="2"/></filter></defs>
+  <circle cx="330" cy="70" r="34" fill="${cs.getPropertyValue('--w2')}" opacity=".55" filter="url(#wash)"/>
+  <path d="M-20 160 Q90 120 200 150 T420 140 V240 H-20Z" fill="${cs.getPropertyValue('--w1')}" opacity=".35" filter="url(#wash)"/>
+  <path d="M-20 185 Q120 160 240 185 T420 175 V240 H-20Z" fill="#7fb77e" opacity=".45" filter="url(#wash)"/>${fl}`;
+}
+function drawGarden(){
+  const n=S.flowers.length,noir=S.set.skin==='noir';
+  $('garden').innerHTML=noir?mosaicScene(n):gardenScene();justLit=false;drawRing();
+  $('count').textContent=noir?(n?`${n} tuile${n>1?'s':''} posée${n>1?'s':''}`:'Chaque action pose une tuile'):(n?`${n} fleur${n>1?'s':''}`:'Ton jardin pousse à chaque action');
+}
+
+let ringFull=false;
+function drawRing(){
+  const goal=WATER[S.set.lvl],parts=[!!D.done.bouger,!!D.done.souplesse,D.water>=goal,D.food.length>0],n=parts.filter(Boolean).length;
+  const C=2*Math.PI*26,off=C*(1-n/4);
+  $('ring').innerHTML=`<circle cx="32" cy="32" r="30" fill="rgba(0,0,0,.45)"/><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--w2)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(ringFull?off:C).toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="#ece3d2">${n}/4</text>`;
+  requestAnimationFrame(()=>{const c=$('ring').querySelectorAll('circle')[2];if(c)c.setAttribute('stroke-dashoffset',off.toFixed(1))});
+  ringFull=true;
+  if(n===4&&!D.bonus.all){D.bonus.all=1;save();setTimeout(()=>{burst(innerWidth/2,120,40);chime(true);coach(tone()==='brulant'?'Journée complète. Tu m\'as épuisé, et je n\'ai même pas bougé.':tone()==='galant'?'Journée complète. Je lève mon verre, et je n\'ai rien à ajouter.':tone()==='polar'?'Journée complète. La ville entière est au courant.':'Journée complète. Bravo !')},500)}
+}
+function chips(el,list,cur,fn){$(el).innerHTML=list.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');$(el).onclick=e=>{const b=e.target.closest('button');if(b)fn(b.dataset.k)}}
+
+const toMin=h=>{const[a,b]=h.split(':').map(Number);return a*60+b};
+const toHM=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
+const wins=()=>S.set.win[S.set.mode];
+function slotTime(i){
+  const w=wins()[i],key=S.set.mode+i+w.a+w.b;
+  if(!D.rt[key]){const a=toMin(w.a),b=Math.max(a,toMin(w.b)-10);D.rt[key]=toHM(a+Math.floor(Math.random()*(b-a+1)));save()}
+  return D.rt[key];
+}
+function nextInfo(){
+  const now=new Date(),m=now.getHours()*60+now.getMinutes();
+  const w=wins().map((x,i)=>({...x,i})).find(x=>toMin(x.b)>m);
+  if(S.set.pause)return 'Pause en cours : aucun rappel.';
+  return w?`Prochain créneau : ${w.a}–${w.b} (${KINDS.find(k=>k[0]===w.k)[1].toLowerCase()})`:'Plus de créneau aujourd\'hui. Soirée libre.';
+}
+
+function renderMissions(){
+  $('missions').innerHTML=['bouger','souplesse'].map(k=>{
+    const m=mission(k),mini=D.mini[k],done=D.done[k];
+    return `<div class="card mission ${done?'done':''}" data-card="${k}"><div class="k">${k==='bouger'?'Bouger':'Souplesse'}${mini?' · version mini':''}</div><h3>${m.t}</h3><p>${mini?m.mi:m.d}</p><button class="big" data-a="done" data-k="${k}">${done?'✓ Fait':'C\'est fait'}</button><div class="links"><button data-a="how" data-k="${k}">Comment faire</button><button data-a="mini" data-k="${k}">${mini?'Version normale':'Version mini'}</button><button data-a="other" data-k="${k}">Autre idée</button></div>${done?'<span class="stamp">Classé</span>':''}</div>`}).join('');
+  const goal=WATER[S.set.lvl];
+  $('waterTitle').textContent=`Boire ${goal} verres d'eau (${D.water}/${goal})`;
+  $('glasses').innerHTML=Array.from({length:goal},(_,i)=>`<button class="glass ${i<D.water?'on':''}" data-i="${i}" aria-label="Verre ${i+1}"></button>`).join('');
+  $('waterCard').classList.toggle('done',D.water>=goal);
+  renderFood();
+  $('nextWin').textContent=nextInfo();
+}
+function render(){
+  document.body.dataset.skin=S.set.skin;
+  const h=new Date().getHours();
+  $('hello').textContent=h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir';
+  $('today').textContent=new Date().toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'});
+  $('coachName').textContent=S.set.cname||'Ton coach';
+  $('cname').value=S.set.cname||'';
+  chips('modeChips',MODES,S.set.mode,k=>{S.set.mode=k;D.pick={};save();render();coach(k==='vacances'?'Vacances. On ralentit, on respire, on prend le temps de marcher loin.':'Retour au bureau. On glisse le mouvement dans les interstices de la journée.')});
+  chips('moods',MOODS,D.mood,k=>{D.mood=k;D.pick={};if(k==='charge'){D.mini={bouger:true,souplesse:true}}save();render()});
+  chips('lvls',LV.map((l,i)=>[i,l]),S.set.lvl,k=>{S.set.lvl=+k;save();render()});
+  chips('langs',[['en','English'],['fr','Français']],S.set.lang||'en',k=>{S.set.lang=k;save();render();coach()});
+  chips('tones',TONES,S.set.tone,k=>{S.set.tone=k;save();render();coach()});
+  renderFace();
+  $('sndBtn').setAttribute('aria-pressed',S.set.sound!==false);$('sndBtn').textContent=S.set.sound!==false?'Activés':'Coupés';
+  chips('skins',SKINS,S.set.skin,k=>{S.set.skin=k;save();render()});
+  $('pauseBtn').setAttribute('aria-pressed',S.set.pause);
+  $('pauseBtn').textContent=S.set.pause?'Reprendre en douceur':'Mettre l\'appli en pause';
+  $('wMode').textContent=S.set.mode;
+  $('wins').innerHTML=wins().map((w,i)=>`<div class="win"><input type="time" value="${w.a}" data-i="${i}" data-f="a" aria-label="Début du créneau ${i+1}"><input type="time" value="${w.b}" data-i="${i}" data-f="b" aria-label="Fin du créneau ${i+1}"><select data-i="${i}" data-f="k" aria-label="Type du rappel ${i+1}">${KINDS.map(([k,l])=>`<option value="${k}" ${k===w.k?'selected':''}>${l}</option>`).join('')}</select></div>`).join('');
+  renderMissions();renderSleep();renderWeight();drawGarden();
+}
+
+$('missions').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+  if(b.dataset.a==='done'){D.done[k]=!D.done[k];if(D.done[k]){flower(D.mini[k]?.7:1);coach(DONE[tone()])}}
+  if(b.dataset.a==='mini')D.mini[k]=!D.mini[k];
+  if(b.dataset.a==='other'){D.pick[k]=(D.pick[k]||0)+1;D.done[k]=false}
+  if(b.dataset.a==='how'){openGuide(k);return}
+  save();renderMissions();drawGarden();
+};
+$('glasses').onclick=e=>{
+  const b=e.target.closest('.glass');if(!b)return;const i=+b.dataset.i,goal=WATER[S.set.lvl];
+  D.water=i<D.water?i:i+1;chime(false);buzz(15);
+  if(D.water>=goal&&!D.bonus.water){D.bonus.water=1;flower(1.1);coach(DONE[tone()])}
+  save();renderMissions();drawGarden();
+};
+// ---- Journal alimentaire rapide
+let fm=null,ft=new Set(),fs=1;
+function renderFood(){
+  $('meals').innerHTML=MEALS.map((m,i)=>`<button class="chip" data-i="${i}" aria-pressed="${fm===i}">${m}</button>`).join('');
+  $('foodForm').hidden=fm===null;
+  $('ftags').innerHTML=FOODTAGS.map((t,i)=>`<button class="chip" data-i="${i}" aria-pressed="${ft.has(i)}">${t}</button>`).join('');
+  $('fsize').innerHTML=SIZES.map((t,i)=>`<button class="chip" data-i="${i}" aria-pressed="${fs===i}">${t}</button>`).join('');
+  $('flist').innerHTML=D.food.map((f,j)=>`<div class="entry"><div><b>${MEALS[f.m]}</b> · ${SIZES[f.s].toLowerCase()}<br>${f.tags.map(i=>FOODTAGS[i]).join(', ')||'—'}${f.n?`<br><span class="note">${esc(f.n)}</span>`:''}</div><button data-j="${j}" aria-label="Supprimer">✕</button></div>`).join('');
+  const has=i=>D.food.some(f=>f.tags.includes(i)),cnt=i=>D.food.filter(f=>f.tags.includes(i)).length;
+  if(!D.food.length){$('fsum').textContent='Rien de noté pour l\'instant.';return}
+  const ok=[has(0)||has(1)?'légumes ou fruits ✓':'pas encore de légumes ni de fruits',has(2)?'protéines ✓':'pas encore de protéines'];
+  const sw=cnt(5)+cnt(7);if(sw)ok.push(`sucré : ${sw} fois`);
+  $('fsum').textContent='Aujourd\'hui : '+ok.join(' · ');
+}
+$('meals').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;fm=fm===i?null:i;ft=new Set();fs=1;$('fnote').value='';renderFood()};
+$('ftags').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;ft.has(i)?ft.delete(i):ft.add(i);renderFood()};
+$('fsize').onclick=e=>{const b=e.target.closest('button');if(!b)return;fs=+b.dataset.i;renderFood()};
+$('fcancel').onclick=()=>{fm=null;renderFood()};
+$('fadd').onclick=()=>{
+  D.food.push({m:fm,tags:[...ft].sort((a,b)=>a-b),s:fs,n:$('fnote').value.trim(),t:Date.now()});
+  fm=null;
+  const good=D.food.some(f=>f.tags.includes(0)||f.tags.includes(1))&&D.food.some(f=>f.tags.includes(2));
+  if(good&&!D.bonus.plate){D.bonus.plate=1;flower(.8);coach(DONE[tone()])}
+  else coach(tone()==='polar'?'Noté dans le carnet. Pas de jugement, juste les faits.':'C\'est noté.');
+  save();renderFood();drawGarden();
+};
+$('flist').onclick=e=>{const b=e.target.closest('button');if(!b)return;D.food.splice(+b.dataset.j,1);save();renderFood()};
+$('fcopy').onclick=()=>{
+  const y=new Date();y.setDate(y.getDate()-1);const Y=S.days[dkey(y)];
+  if(!Y||!Y.food||!Y.food.length){coach('Rien de noté hier. On commence aujourd\'hui.');return}
+  D.food.push(...Y.food.map(f=>({...f,t:Date.now()})));save();renderFood();coach('Copié depuis hier. Corrige ce qui a changé.');
+};
+
+// ---- Visage de James (image choisie par l'utilisatrice)
+const SIL='<svg viewBox="0 0 120 140"><rect width="120" height="140" fill="#24221f"/><circle cx="84" cy="30" r="50" fill="#e8b04a" opacity=".18"/><g fill="#0b0b0a"><ellipse cx="60" cy="44" rx="34" ry="6"/><path d="M38 44q22-34 44 0z"/><circle cx="60" cy="62" r="17"/><path d="M14 140q8-50 46-52q38 2 46 52z"/></g></svg>';
+function renderFace(){
+  const f=$('face');f.innerHTML='';
+  if(S.set.faceImg){const i=new Image();i.alt='James';i.src=S.set.faceImg;f.appendChild(i)}else f.innerHTML=SIL;
+  $('faceDel').hidden=!S.set.faceImg;
+}
+$('faceIn').onchange=e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    const W=240,H=280,c=document.createElement('canvas');c.width=W;c.height=H;
+    const r=Math.max(W/img.width,H/img.height),w=img.width*r,h=img.height*r;
+    c.getContext('2d').drawImage(img,(W-w)/2,(H-h)/2.6,w,h);
+    URL.revokeObjectURL(url);
+    S.set.faceImg=c.toDataURL('image/jpeg',.85);save();renderFace();e.target.value='';
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url)};
+  img.src=url;
+};
+$('faceDel').onclick=()=>{delete S.set.faceImg;save();renderFace()};
+
+// ---- Sommeil
+const SLQ=['Mauvaise','Moyenne','Bonne'];
+function renderSleep(){
+  $('slH').textContent=D.sleep.h===null?'? h':`${String(D.sleep.h).replace('.',',')} h`;
+  $('slQ').innerHTML=SLQ.map((q,i)=>`<button class="chip" data-i="${i}" aria-pressed="${D.sleep.q===i}">${q}</button>`).join('');
+  const last=[];for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const x=S.days[dkey(d)];if(x&&x.sleep&&x.sleep.h!==null)last.push(x.sleep.h)}
+  let t=last.length>1?`Moyenne sur 7 jours : ${(last.reduce((a,b)=>a+b,0)/last.length).toFixed(1).replace('.',',')} h. `:'';
+  if(poorSleep())t+='Petite nuit : les missions passent en mode doux aujourd\'hui.';
+  $('slSum').textContent=t;
+}
+function setSleep(fn){fn();save();renderSleep();renderMissions();if(poorSleep())coach(tone()==='brulant'?'Nuit courte ? Ce soir, au lit tôt. Seule… et c\'est bien dommage.':tone()==='galant'?'Nuit courte ? Ce soir, couche-toi tôt. C\'est un ordre, très doucement donné.':tone()==='polar'?'Nuit agitée ? On lève le pied aujourd\'hui. Même les meilleurs détectives dorment.':'Petite nuit : on y va doucement aujourd\'hui.')}
+$('slMinus').onclick=()=>setSleep(()=>{D.sleep.h=Math.max(0,(D.sleep.h??7.5)-.5)});
+$('slPlus').onclick=()=>setSleep(()=>{D.sleep.h=Math.min(14,(D.sleep.h??6.5)+.5)});
+$('slQ').onclick=e=>{const b=e.target.closest('button');if(b)setSleep(()=>{D.sleep.q=+b.dataset.i})};
+
+// ---- Poids hebdomadaire
+const days=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+function renderWeight(){
+  const W=S.weights,last=W[W.length-1];
+  const since=last?days(last.d,T):null;
+  $('wDue').textContent=!last?'Première pesée : note ton poids de départ.':since>=7?'C\'est le jour de la pesée.':since===0?'Pesée faite aujourd\'hui. Tu peux la corriger.':`Prochaine pesée dans ${7-since} jour${7-since>1?'s':''}.`;
+  if(!W.length){$('wSum').textContent='';$('wChart').innerHTML='';return}
+  const d0=W[0].kg,dl=last.kg,diff=dl-d0,f=x=>x.toFixed(1).replace('.',',');
+  $('wSum').innerHTML=`<span class="big">${f(dl)} kg</span><br>Départ : ${f(d0)} kg · ${diff<0?'−':diff>0?'+':''}${f(Math.abs(diff))} kg en ${W.length} pesée${W.length>1?'s':''}`;
+  drawW();
+}
+function drawW(){
+  const svg=$('wChart'),W=S.weights,w=svg.clientWidth||320,h=180,p=34;
+  if(W.length<2){svg.innerHTML=`<text x="0" y="24" fill="currentColor" opacity=".6" font-size="14">La courbe apparaît à la deuxième pesée.</text>`;return}
+  const ks=W.map(x=>x.kg),mn=Math.min(...ks)-1,mx=Math.max(...ks)+1;
+  const X=i=>p+(w-p-10)*i/(W.length-1),Y=k=>10+(h-40)*(mx-k)/(mx-mn);
+  const pts=W.map((x,i)=>`${X(i).toFixed(1)},${Y(x.kg).toFixed(1)}`).join(' ');
+  const lab=k=>k.toFixed(0);
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  svg.innerHTML=`<line x1="${p}" x2="${w}" y1="${Y(mx-1)}" y2="${Y(mx-1)}" stroke="currentColor" opacity=".12"/><line x1="${p}" x2="${w}" y1="${Y(mn+1)}" y2="${Y(mn+1)}" stroke="currentColor" opacity=".12"/>
+  <text x="0" y="${Y(mx-1)+4}" font-size="12" fill="currentColor" opacity=".6">${lab(mx-1)}</text><text x="0" y="${Y(mn+1)+4}" font-size="12" fill="currentColor" opacity=".6">${lab(mn+1)}</text>
+  <polyline points="${pts}" fill="none" stroke="var(--w2)" stroke-width="3" stroke-linejoin="round"/>
+  ${W.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.kg)}" r="4" fill="var(--acc)"/>`).join('')}
+  <text x="${p}" y="${h-6}" font-size="12" fill="currentColor" opacity=".6">${W[0].d.slice(8)}/${W[0].d.slice(5,7)}</text><text x="${w}" y="${h-6}" font-size="12" text-anchor="end" fill="currentColor" opacity=".6">${last2(W)}</text>`;
+}
+const last2=W=>{const d=W[W.length-1].d;return `${d.slice(8)}/${d.slice(5,7)}`};
+const wro=new ResizeObserver(()=>{if(S.weights.length>1)drawW()});wro.observe($('wChart'));
+$('wSave').onclick=()=>{
+  const v=parseFloat(String($('wIn').value).replace(',','.'));
+  if(!(v>30&&v<250)){$('wIn').focus();return}
+  const W=S.weights,last=W[W.length-1];
+  const edit=!!last&&days(last.d,T)<7;
+  const prev=edit?W[W.length-2]:last;
+  if(edit)W[W.length-1]={d:T,kg:v};else{W.push({d:T,kg:v});flower(1)}
+  $('wIn').value='';save();renderWeight();drawGarden();
+  if(prev){const d=v-prev.kg;coach(d<0?(tone()==='brulant'?'Ça descend. Moi, c\'est ma température qui monte.':tone()==='galant'?'Je ne commente pas le chiffre. Je commente la constance : remarquable.':tone()==='polar'?'Les chiffres ne mentent pas. Ça descend. Continue comme ça.':'Ça descend. Bravo pour la régularité.'):'Le poids varie d\'une semaine à l\'autre. On regarde la tendance sur un mois, pas un chiffre.')}
+  else coach('Pesée notée. Rendez-vous dans une semaine.');
+};
+
+// ---- Guide pas à pas
+let G=null,gi=0,gLeft=0,gRun=null;
+function openGuide(k){
+  const m=mission(k),h=HOW[m.t]||{s:[[m.d,0]],q:''};
+  G={k,m,h};gi=0;showStep();$('guide').showModal();
+}
+function stopTimer(){clearInterval(gRun);gRun=null}
+function showStep(){
+  stopTimer();
+  const s=G.h.s,[txt,sec]=s[gi];
+  $('gTitle').textContent=G.m.t;
+  $('gN').textContent=`Étape ${gi+1} sur ${s.length}${D.mini[G.k]?' · en version mini, fais-en moins : '+G.m.mi:''}`;
+  $('gDots').innerHTML=s.map((_,i)=>`<i class="${i<=gi?'on':''}"></i>`).join('');
+  $('gTxt').textContent=txt;
+  gLeft=D.mini[G.k]?Math.ceil(sec/2):sec;
+  $('gTimer').hidden=!sec;$('gTime').hidden=!sec;$('gTime').textContent='Lancer le minuteur';
+  $('gTimer').textContent=fmt(gLeft);
+  $('gPrev').disabled=gi===0;
+  $('gNext').textContent=gi===s.length-1?'Terminé ✓':'Suivant';
+  $('gVid').innerHTML=G.h.q?`<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(G.h.q)}" target="_blank" rel="noopener">Voir des vidéos de démonstration</a> (privilégie celles de kinés)`:'';
+}
+const fmt=s=>`${Math.floor(s/60)}:${pad(s%60)}`;
+$('gTime').onclick=()=>{
+  if(gRun){stopTimer();$('gTime').textContent='Reprendre';return}
+  $('gTime').textContent='Pause';
+  gRun=setInterval(()=>{gLeft--;$('gTimer').textContent=fmt(Math.max(0,gLeft));if(gLeft<=0){stopTimer();$('gTimer').textContent='Fini !';$('gTime').hidden=true;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}},1000);
+};
+$('gPrev').onclick=()=>{if(gi>0){gi--;showStep()}};
+$('gNext').onclick=()=>{
+  if(gi<G.h.s.length-1){gi++;showStep();return}
+  stopTimer();$('guide').close();
+  if(!D.done[G.k]){D.done[G.k]=true;flower(D.mini[G.k]?.7:1);coach(DONE[tone()]);save();renderMissions();drawGarden()}
+};
+$('gClose').onclick=()=>{stopTimer();$('guide').close()};
+$('nextLine').onclick=()=>{li++;coach()};
+let di=-1;
+$('draw').onclick=()=>{let n;do{n=Math.floor(Math.random()*DARES.length)}while(n===di&&DARES.length>1);di=n;$('dare').textContent=DARES[n];if(!D.bonus.dare){D.bonus.dare=1;flower(.6);save();drawGarden()}};
+
+let tab='today';
+function showTab(t){tab=t;document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));scrollTo(0,0);if(t==='carnet'&&S.weights.length>1)drawW()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t)};
+$('sndBtn').onclick=()=>{S.set.sound=S.set.sound===false;save();render();if(S.set.sound)chime(false)};
+$('expBtn').onclick=async()=>{const txt=JSON.stringify(S);try{await navigator.clipboard.writeText(txt);$('dataNote').textContent='Copié ! Colle-le dans l\'autre version, via « Importer des données ».'}catch(e){$('impBox').hidden=false;$('impTxt').value=txt;$('impTxt').select();$('dataNote').textContent='Sélectionne tout le texte ci-dessus et copie-le.'}};
+$('impBtn').onclick=()=>{$('impBox').hidden=false;$('impTxt').value='';$('impTxt').focus();$('dataNote').textContent='Colle tes données, puis touche « Remplacer mes données ».'};
+$('impGo').onclick=()=>{try{const d=JSON.parse($('impTxt').value);if(!d||!d.set||!d.days)throw 0;localStorage.setItem(K,JSON.stringify(d));$('dataNote').textContent='Données importées. Rechargement…';setTimeout(()=>location.reload(),600)}catch(e){$('dataNote').textContent='Ces données ne sont pas reconnues. Vérifie que tu as tout copié.'}};
+$('openSet').onclick=()=>$('settings').showModal();
+$('closeSet').onclick=()=>$('settings').close();
+$('pauseBtn').onclick=()=>{S.set.pause=!S.set.pause;save();render();coach()};
+$('cname').oninput=e=>{S.set.cname=e.target.value.trim()||'Ton coach';$('coachName').textContent=S.set.cname;save()};
+$('wins').onchange=e=>{const t=e.target,i=+t.dataset.i;wins()[i][t.dataset.f]=t.value;save();renderMissions()};
+
+const RMSG={
+ eau:{brulant:'Bois un verre d\'eau. Je veux tes lèvres hydratées. Pour des raisons strictement médicales.',galant:'Un verre d\'eau ? Je lève le mien. À toi.',doux:'Petit rappel : un verre d\'eau ?',polar:'Un verre d\'eau. Sec, sans glace. C\'est la seule boisson que je recommande à cette heure.',decale:'Ton verre d\'eau fait la tête. Va le voir.',charme:'Un verre d\'eau ? Je trinque avec toi.'},
+ bouger:{brulant:'Mets tes baskets. Je veux te voir revenir essoufflée, les joues en feu.',galant:'La ville t\'attend dehors. Moi aussi, un peu. Vingt minutes, et tu me raconteras.',doux:'Un moment pour bouger un peu ? Même 5 minutes.',polar:'Le moment est venu de sortir. Marche. Regarde la ville. Personne ne doit savoir.',decale:'Tes jambes demandent si elles sont toujours dans l\'équipe.',charme:'Ta mission bouger t\'attend. Moi aussi, un peu.'},
+ souplesse:{brulant:'Le tapis t\'attend. Moi aussi. Étire-toi doucement… et prends tout ton temps.',galant:'Le tapis, une lumière douce, cinq minutes rien que pour toi. Je ferme la porte en sortant.',doux:'Quelques minutes d\'étirements ?',polar:'Le tapis est déroulé. L\'affaire du dos raide ne va pas se résoudre toute seule.',decale:'Le tapis de yoga a déposé une réclamation.',charme:'Toi, le tapis, cinq minutes. Je baisse la lumière.'},
+ assiette:{brulant:'Nourris-toi bien. J\'ai des projets pour ton énergie de ce soir. Une marche, évidemment.',galant:'Des couleurs dans l\'assiette, ce midi. Tu mérites un joli repas.',doux:'Au prochain repas : un légume, une protéine ?',polar:'Au prochain repas, je veux des légumes sur la scène. Et une protéine comme témoin.',decale:'Les légumes organisent une manif dans ton frigo.',charme:'Ton assiette mérite d\'être aussi jolie que toi.'}
+};
+let cur=null;
+function remind(kind){
+  cur=kind;const R=isEN()?EN.rmsg:RMSG,msg=R[kind][tone()]||R[kind].doux;
+  $('toastMsg').textContent=msg;$('toast').classList.add('show');
+  $('tLater').textContent=S.set.mode==='boulot'?'Pas dispo, créneau suivant':'Plus tard (1 h)';
+  try{if('Notification' in window&&Notification.permission==='granted'){const o={body:msg,icon:'icon-192.png',badge:'icon-192.png'},t=S.set.cname||'Let\'s be light';if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(t,o)).catch(()=>{});else new Notification(t,o)}}catch(e){}
+}
+$('tDone').onclick=()=>{
+  $('toast').classList.remove('show');
+  if(cur==='eau'){const g=WATER[S.set.lvl];D.water=Math.min(g,D.water+1);if(D.water>=g&&!D.bonus.water){D.bonus.water=1;flower(1.1)}}
+  else if(cur==='bouger'||cur==='souplesse'){if(!D.done[cur]){D.done[cur]=true;flower(1)}}
+  coach(DONE[tone()]);save();renderMissions();drawGarden();
+};
+$('tLater').onclick=()=>{
+  $('toast').classList.remove('show');
+  const now=new Date(),m=now.getHours()*60+now.getMinutes();
+  let t=Date.now()+3600e3;
+  if(S.set.mode==='boulot'){const w=wins().find(x=>toMin(x.a)>m);if(!w){coach('Pas de créneau libre ? Pas grave. Demain est un autre dossier.');return}const d=new Date();d.setHours(...w.a.split(':').map(Number),0,0);t=d.getTime()+Math.floor(Math.random()*20)*60e3}
+  S.snooze.push({t,k:cur});save();
+};
+$('tClose').onclick=()=>$('toast').classList.remove('show');
+$('notifBtn').onclick=async()=>{try{const r=await Notification.requestPermission();$('notifBtn').textContent=r==='granted'?'Notifications autorisées':'Notifications refusées par le navigateur'}catch(e){$('notifBtn').textContent='Notifications indisponibles ici'}};
+$('testBtn').onclick=()=>{$('settings').close();remind(wins()[0].k)};
+
+function tick(){
+  if(S.set.pause)return;
+  const now=new Date(),m=now.getHours()*60+now.getMinutes(),t=dkey();
+  wins().forEach((w,i)=>{const id=`${t}-${S.set.mode}-${i}`,st=toMin(slotTime(i));if(m>=st&&!S.fired[id]){S.fired[id]=1;save();if(m<=toMin(w.b))remind(w.k)}});
+  const due=S.snooze.find(x=>x.t<=Date.now());if(due){S.snooze=S.snooze.filter(x=>x!==due);save();remind(due.k)}
+  $('nextWin').textContent=nextInfo();
+}
+
+render();coach();showTab('today');
+const tm=setInterval(tick,30000);tick();
+}
+</script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
